@@ -1,190 +1,119 @@
 <script setup>
-import { ref, computed } from 'vue'
-import ApplicationLogo from '@/Components/ApplicationLogo.vue'
-import Dropdown from '@/Components/Dropdown.vue'
-import DropdownLink from '@/Components/DropdownLink.vue'
-import NavLink from '@/Components/NavLink.vue'
-import ResponsiveNavLink from '@/Components/ResponsiveNavLink.vue'
-import { Link, usePage } from '@inertiajs/vue3'
-
-// État menu mobile
-const showingNavigationDropdown = ref(false)
-
-// Données Inertia
-const page = usePage()
-
-/**
- * Logique des rôles :
- * 1 = Admin
- * 2 = Magasinier
- * 3 = Client
- */
-
-// Admin (1) ou Magasinier (2)
-const canManageProducts = computed(() => {
+    import { ref, computed } from 'vue'
+    import { usePage, Link } from '@inertiajs/vue3'
+    
+    // Sidebar mobile
+    const sidebarOpen = ref(false)
+    
+    // Récupération utilisateur
+    const page = usePage()
     const user = page.props.auth.user
-    if (!user) return false
-    return Number(user.role_id) === 1 || Number(user.role_id) === 2
-})
-
-// Client (3)
-const isClient = computed(() => {
-    const user = page.props.auth.user
-    if (!user) return false
-    return Number(user.role_id) === 3
-})
-</script>
-
-<template>
-    <div class="min-h-screen bg-gray-100">
-        <nav class="border-b border-gray-100 bg-white">
-            <!-- Primary Navigation Menu -->
-            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                <div class="flex h-16 justify-between">
-                    <div class="flex">
-                        <!-- Logo -->
-                        <div class="flex shrink-0 items-center">
-                            <Link :href="route('dashboard')">
-                                <ApplicationLogo class="block h-9 w-auto fill-current text-gray-800" />
-                            </Link>
-                        </div>
-
-                        <!-- Navigation Links (Desktop) -->
-                        <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-                            <NavLink :href="route('dashboard')" :active="route().current('dashboard')">
-                                Tableau de bord
-                            </NavLink>
-
-                            <!-- Menu Admin / Magasinier -->
-                            <NavLink
-                                v-if="canManageProducts"
-                                :href="route('products.index')"
-                                :active="route().current('products.index')"
-                            >
-                                Gestion des Produits
-                            </NavLink>
-                            
-                            <NavLink
-                                v-if="canManageProducts"
-                                :href="route('orders.index')"
-                                :active="route().current('orders.index')"
-                            >
-                                Gestion des Commandes
-                            </NavLink>
-
-                            <!-- Menu Client -->
-                            <NavLink
-                                v-if="isClient"
-                                :href="route('catalogue.index')"
-                                :active="route().current('catalogue.index')"
-                            >
-                                Catalogue
-                            </NavLink>
-
-                            <NavLink
-                                v-if="isClient"
-                                :href="route('orders.my')"
-                                :active="route().current('orders.my')"
-                            >
-                                Mes commandes
-                            </NavLink>
-                        </div>
-                    </div>
-
-                    <div class="hidden sm:ms-6 sm:flex sm:items-center">
-                        <!-- Settings Dropdown -->
-                        <div class="relative ms-3">
-                            <Dropdown align="right" width="48">
-                                <template #trigger>
-                                    <span class="inline-flex rounded-md">
-                                        <button
-                                            type="button"
-                                            class="inline-flex items-center rounded-md border border-transparent bg-white px-3 py-2 text-sm font-medium leading-4 text-gray-500 transition duration-150 ease-in-out hover:text-gray-700 focus:outline-none"
-                                        >
-                                            {{ $page.props.auth.user.name }}
-                                            <svg class="ms-2 -me-0.5 h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-                                                <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
-                                            </svg>
-                                        </button>
-                                    </span>
-                                </template>
-
-                                <template #content>
-                                    <DropdownLink :href="route('profile.edit')"> Profil </DropdownLink>
-                                    <DropdownLink :href="route('logout')" method="post" as="button">
-                                        Déconnexion
-                                    </DropdownLink>
-                                </template>
-                            </Dropdown>
-                        </div>
-                    </div>
-
-                    <!-- Hamburger -->
-                    <div class="-me-2 flex items-center sm:hidden">
-                        <button
-                            @click="showingNavigationDropdown = !showingNavigationDropdown"
-                            class="inline-flex items-center justify-center rounded-md p-2 text-gray-400 transition duration-150 ease-in-out hover:bg-gray-100 hover:text-gray-500 focus:bg-gray-100 focus:text-gray-500 focus:outline-none"
-                        >
-                            <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
-                                <path
-                                    :class="{ 'hidden': showingNavigationDropdown, 'inline-flex': !showingNavigationDropdown }"
-                                    stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"
-                                />
-                                <path
-                                    :class="{ 'hidden': !showingNavigationDropdown, 'inline-flex': showingNavigationDropdown }"
-                                    stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"
-                                />
-                            </svg>
-                        </button>
-                    </div>
-                </div>
+    
+    // Rôles
+    const isAdminOrStock = computed(() => Number(user?.role_id) === 1 || Number(user?.role_id) === 2)
+    const isClient = computed(() => Number(user?.role_id) === 3)
+    
+    // Exemples de stats pour dashboard
+    const stats = ref([
+        { title: 'Produits en stock', value: 128, icon: '📦' },
+        { title: 'Commandes en attente', value: 24, icon: '🛒' },
+        { title: 'Clients actifs', value: 56, icon: '👥' },
+    ])
+    </script>
+    
+    <template>
+    <div class="flex h-screen bg-gray-100">
+      <!-- Sidebar -->
+      <aside class="bg-white w-64 shadow-md flex-shrink-0 hidden md:flex flex-col justify-between">
+        <div>
+          <div class="px-6 py-4 flex items-center justify-center">
+            <Link href="/">
+              <img src="/storage/Image/logo.jpg" alt="Logo" class="h-16 w-auto object-contain" 
+                   onerror="this.src='https://placehold.co/160x80?text=LOGO'" />
+            </Link>
+          </div>
+          <nav class="flex-1 px-4 py-6 space-y-2">
+            <Link href="/dashboard" class="block px-4 py-2 rounded-md text-gray-700 hover:bg-indigo-100 hover:text-indigo-700 font-medium">Tableau de bord</Link>
+            <Link v-if="isAdminOrStock" href="/products" class="block px-4 py-2 rounded-md text-gray-700 hover:bg-indigo-100 hover:text-indigo-700 font-medium">Gestion des Produits</Link>
+            <Link v-if="isAdminOrStock" href="/orders" class="block px-4 py-2 rounded-md text-gray-700 hover:bg-indigo-100 hover:text-indigo-700 font-medium">Gestion des Commandes</Link>
+            <Link v-if="isAdminOrStock" href="/stocks" class="block px-4 py-2 rounded-md text-gray-700 hover:bg-indigo-100 hover:text-indigo-700 font-medium">Gestion de Stock</Link>
+            <Link v-if="isClient" href="/catalogue" class="block px-4 py-2 rounded-md text-gray-700 hover:bg-indigo-100 hover:text-indigo-700 font-medium">Catalogue</Link>
+            <Link v-if="isClient" href="/orders/my" class="block px-4 py-2 rounded-md text-gray-700 hover:bg-indigo-100 hover:text-indigo-700 font-medium">Mes commandes</Link>
+          </nav>
+        </div>
+    
+        <!-- Profil & Déconnexion -->
+        <div class="px-4 py-6 border-t border-gray-200">
+          <p class="text-gray-500 font-medium mb-2">{{ user?.name }}</p>
+          <p class="text-gray-400 text-sm mb-4">{{ user?.email }}</p>
+          <Link :href="route('profile.edit')" class="block px-4 py-2 rounded-md text-gray-700 hover:bg-gray-100 font-medium">Profil</Link>
+          <Link :href="route('logout')" method="post" as="button" class="block px-4 py-2 rounded-md text-gray-700 hover:bg-gray-100 font-medium">Déconnexion</Link>
+        </div>
+      </aside>
+    
+      <!-- Main content -->
+      <div class="flex-1 flex flex-col overflow-hidden">
+        <!-- Header -->
+        <header class="bg-white shadow-sm h-16 flex items-center justify-between px-6 md:hidden">
+          <button @click="sidebarOpen = !sidebarOpen" class="text-gray-500 hover:text-gray-700">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+          <span class="font-medium text-gray-700">{{ user?.name }}</span>
+        </header>
+    
+        <!-- Page content -->
+        <main class="flex-1 overflow-auto p-6">
+          <slot />
+    
+          <!-- Stats dashboard -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-6">
+            <div v-for="stat in stats" :key="stat.title" class="bg-white shadow rounded-lg p-6 flex items-center space-x-4">
+              <div class="text-3xl">{{ stat.icon }}</div>
+              <div>
+                <p class="text-gray-500 font-medium">{{ stat.title }}</p>
+                <p class="text-xl font-bold">{{ stat.value }}</p>
+              </div>
             </div>
-
-            <!-- Responsive Navigation Menu (Mobile) -->
-            <div :class="{ block: showingNavigationDropdown, hidden: !showingNavigationDropdown }" class="sm:hidden">
-                <div class="space-y-1 pb-3 pt-2">
-                    <ResponsiveNavLink :href="route('dashboard')" :active="route().current('dashboard')">
-                        Tableau de bord
-                    </ResponsiveNavLink>
-
-                    <!-- Mobile Admin -->
-                    <ResponsiveNavLink v-if="canManageProducts" :href="route('products.index')" :active="route().current('products.index')">
-                        Gestion des Produits
-                    </ResponsiveNavLink>
-                    <ResponsiveNavLink :href="route('orders.index')" :active="route().current('orders.index')">
-                        Gestion des Commandes
-                    </ResponsiveNavLink>
-
-                    <!-- Mobile Client -->
-                    <ResponsiveNavLink v-if="isClient" :href="route('catalogue.index')" :active="route().current('catalogue.index')">
-                        Catalogue
-                    </ResponsiveNavLink>
-                    <ResponsiveNavLink v-if="isClient" :href="route('orders.my')" :active="route().current('orders.my')">
-                        Mes commandes
-                    </ResponsiveNavLink>
-                    <a :href="route('orders.index')"ggggggg></a>
-                </div>
-
-                <!-- Responsive Settings Options -->
-                <div class="border-t border-gray-200 pb-1 pt-4">
-                    <div class="px-4">
-                        <div class="text-base font-medium text-gray-800">{{ $page.props.auth.user.name }}</div>
-                        <div class="text-sm font-medium text-gray-500">{{ $page.props.auth.user.email }}</div>
-                    </div>
-
-                    <div class="mt-3 space-y-1">
-                        <ResponsiveNavLink :href="route('profile.edit')"> Profil </ResponsiveNavLink>
-                        <ResponsiveNavLink :href="route('logout')" method="post" as="button">
-                            Déconnexion
-                        </ResponsiveNavLink>
-                    </div>
-                </div>
-            </div>
-        </nav>
-
-        <!-- Page Content -->
-        <main>
-            <slot />
+          </div>
         </main>
+      </div>
+    
+      <!-- Sidebar mobile drawer -->
+      <transition enter-active-class="transition duration-300 ease-out" leave-active-class="transition duration-300 ease-in">
+        <div v-if="sidebarOpen" class="fixed inset-0 bg-black bg-opacity-25 z-40 md:hidden" @click="sidebarOpen = false"></div>
+      </transition>
+    
+      <transition enter-active-class="transition transform duration-300 ease-out" leave-active-class="transition transform duration-300 ease-in">
+        <aside v-if="sidebarOpen" class="fixed inset-y-0 left-0 w-64 bg-white shadow-md z-50 md:hidden flex flex-col justify-between">
+          <div>
+            <div class="px-6 py-4 flex items-center justify-between">
+              <Link href="/">
+                <img src="/storage/Image/logo.jpg" alt="Logo" class="h-16 w-auto object-contain" 
+                     onerror="this.src='https://placehold.co/160x80?text=LOGO'" />
+              </Link>
+              <button @click="sidebarOpen = false" class="text-gray-500 hover:text-gray-700">✕</button>
+            </div>
+            <nav class="flex-1 px-4 py-6 space-y-2">
+              <Link href="/dashboard" class="block px-4 py-2 rounded-md text-gray-700 hover:bg-indigo-100 hover:text-indigo-700 font-medium">Tableau de bord</Link>
+              <Link v-if="isAdminOrStock" href="/products" class="block px-4 py-2 rounded-md text-gray-700 hover:bg-indigo-100 hover:text-indigo-700 font-medium">Gestion des Produits</Link>
+              <Link v-if="isAdminOrStock" href="/orders" class="block px-4 py-2 rounded-md text-gray-700 hover:bg-indigo-100 hover:text-indigo-700 font-medium">Gestion des Commandes</Link>
+              <Link v-if="isAdminOrStock" href="/stocks" class="block px-4 py-2 rounded-md text-gray-700 hover:bg-indigo-100 hover:text-indigo-700 font-medium">Gestion de Stock</Link>
+              <Link v-if="isClient" href="/catalogue" class="block px-4 py-2 rounded-md text-gray-700 hover:bg-indigo-100 hover:text-indigo-700 font-medium">Catalogue</Link>
+              <Link v-if="isClient" href="/orders/my" class="block px-4 py-2 rounded-md text-gray-700 hover:bg-indigo-100 hover:text-indigo-700 font-medium">Mes commandes</Link>
+            </nav>
+          </div>
+    
+          <!-- Profil & Déconnexion mobile -->
+          <div class="px-4 py-6 border-t border-gray-200">
+            <p class="text-gray-500 font-medium mb-2">{{ user?.name }}</p>
+            <p class="text-gray-400 text-sm mb-4">{{ user?.email }}</p>
+            <Link :href="route('profile.edit')" class="block px-4 py-2 rounded-md text-gray-700 hover:bg-gray-100 font-medium">Profil</Link>
+            <Link :href="route('logout')" method="post" as="button" class="block px-4 py-2 rounded-md text-gray-700 hover:bg-gray-100 font-medium">Déconnexion</Link>
+          </div>
+        </aside>
+      </transition>
     </div>
-</template>
+    </template>
+    

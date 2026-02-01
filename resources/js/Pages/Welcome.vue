@@ -178,7 +178,7 @@
             <div class="min-h-screen bg-slate-50 py-12">
                 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <!-- HERO SECTION -->
-                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center mb-16">
+                    <div id="accueil" class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center mb-16">
                         <div class="space-y-6">
                             <div class="inline-block px-4 py-1 bg-blue-100 text-blue-700 rounded-full text-sm font-bold uppercase tracking-wider">
                                 Qualité Professionnelle
@@ -204,10 +204,13 @@
                     </div>
     
                     <!-- GRILLE DE PRODUITS -->
-                    <div class="flex items-center gap-4 mb-10">
-                        <h2 class="text-3xl font-bold text-slate-800 tracking-tight">Nos Articles</h2>
+                    <div id="articles" class="flex items-center gap-4 mb-10">
+                        <h2 class="text-3xl font-bold text-slate-800 tracking-tight">
+                            Nos Articles
+                        </h2>
                         <div class="h-1 flex-1 bg-slate-200 rounded-full"></div>
                     </div>
+
     
                     <div v-if="!products || products.length === 0" class="text-center py-20 bg-white rounded-3xl border-2 border-dashed border-slate-200">
                         <p class="text-slate-500 font-medium">Aucun produit disponible.</p>
@@ -250,4 +253,70 @@
                 </div>
             </div>
         </GuestLayout>
+        <!-- FOOTER -->
+        <footer id="magasins" class="bg-[#1e3a5a] text-white mt-20">
+
+        <div class="max-w-8xl mx-auto px-6 py-16 grid grid-cols-1 md:grid-cols-4 gap-10">
+
+            <!-- LOGO + DESCRIPTION -->
+            <div>
+                <img 
+                    src="/storage/Image/logo.jpg"
+                    class="h-20 mb-4"
+                    alt="Logo"
+                />
+                <p class="text-sm text-white/80 leading-relaxed">
+                    Votre quincaillerie de confiance.  
+                    Matériaux et équipements professionnels pour tous vos travaux.
+                </p>
+            </div>
+
+            <!-- MAGASINS -->
+            <div>
+                <h3 class="font-bold text-lg mb-4 text-[#D4AF37]">Nos magasins</h3>
+                <ul class="space-y-3 text-sm text-white/90">
+                    <li>
+                        📍 <strong>Antananarivo</strong><br>
+                        Analakely, près du marché
+                    </li>
+                    <li>
+                        📍 <strong>Toamasina</strong><br>
+                        Boulevard Ratsimilaho
+                    </li>
+                    <li>
+                        📍 <strong>Antsirabe</strong><br>
+                        Centre-ville
+                    </li>
+                </ul>
+            </div>
+
+            <!-- CONTACT -->
+            <div>
+                <h3 class="font-bold text-lg mb-4 text-[#D4AF37]">Contact</h3>
+                <ul class="space-y-3 text-sm">
+                    <li>📞 +261 34 00 000 00</li>
+                    <li>📧 contact@fanorenana.mg</li>
+                    <li>🕒 Lun - Sam : 8h - 17h</li>
+                </ul>
+            </div>
+
+            <!-- LIENS UTILES -->
+            <div>
+                <h3 class="font-bold text-lg mb-4 text-[#D4AF37]">Liens utiles</h3>
+                <ul class="space-y-3 text-sm">
+                    <li><a href="#" class="hover:text-[#D4AF37]">Nos produits</a></li>
+                    <li><a href="#" class="hover:text-[#D4AF37]">Promotions</a></li>
+                    <li><a href="#" class="hover:text-[#D4AF37]">Nos magasins</a></li>
+                    <li><a href="#" class="hover:text-[#D4AF37]">Contact</a></li>
+                </ul>
+            </div>
+
+        </div>
+
+        <!-- BARRE BASSE -->
+        <div class="border-t border-white/20 py-4 text-center text-sm text-white/70">
+            © {{ new Date().getFullYear() }} Fanorenana Quincaillerie — Tous droits réservés
+        </div>
+    </footer>
+
     </template>

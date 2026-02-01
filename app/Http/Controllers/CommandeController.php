@@ -60,6 +60,7 @@ class CommandeController extends Controller
                 $product->decrement('quantity', $ligne['quantity']);
 
                 $total += $ligne['quantity'] * $ligne['unit_price'];
+
             }
 
             $commande->update(['total' => $total]);

@@ -3,21 +3,44 @@
     import { Head, router, usePage } from '@inertiajs/vue3'
     import { ref } from 'vue'
     
-    // Données Inertia
+    // ===== STATUT =====
+    const statusLabel = (status) => {
+        switch (status) {
+            case 'en_attente': return 'En attente'
+            case 'en_cours': return 'En cours'
+            case 'livree': return 'Livrée'
+            case 'annulee': return 'Annulée'
+            default: return status
+        }
+    }
+    
+    const statusClass = (status) => {
+        switch (status) {
+            case 'en_attente':
+                return 'bg-yellow-100 text-yellow-800 border-yellow-200'
+            case 'en_cours':
+                return 'bg-blue-100 text-blue-800 border-blue-200'
+            case 'livree':
+                return 'bg-green-100 text-green-800 border-green-200'
+            case 'annulee':
+                return 'bg-red-100 text-red-800 border-red-200'
+            default:
+                return 'bg-gray-100 text-gray-800'
+        }
+    }
+    
+    // ===== DONNÉES =====
     const page = usePage()
     const commandes = page.props.commandes || []
     const clients = page.props.clients || []
     const produits = page.props.products || []
     
-    // Modal ajout commande
+    // ===== MODAL =====
     const showModal = ref(false)
     
-    // Formulaire ajout commande
     const form = ref({
         client_id: '',
-        produits: [
-            { product_id: '', quantite: 1 }
-        ]
+        produits: [{ product_id: '', quantite: 1 }]
     })
     
     const addLine = () => {
@@ -37,40 +60,47 @@
         })
     }
     
-    // Changer le statut d'une commande
-    const updateStatus = (commandeId, status) => {
-        router.patch(route('orders.updateStatus', commandeId), { status })
+    // ===== STATUT UPDATE =====
+    const updateStatus = (id, status) => {
+        router.patch(route('orders.update', id), { status }, {
+            preserveScroll: true,
+            preserveState: true
+        })
     }
     
-    // Utils
+    // ===== UTILS =====
     const formatPrice = (price) => new Intl.NumberFormat('fr-FR').format(price)
     const formatDate = (date) => new Date(date).toLocaleDateString('fr-FR')
-    
-    // Gestion des images produits
-    const getImageUrl = (product) => {
-        if (!product) return 'https://placehold.co/400x400?text=Image'
-        if (product.image_url) return product.image_url
-        if (product.image?.startsWith('http')) return product.image
-        return `/storage/${product.image?.replace('public/', '')}`
-    }
     </script>
     
     <template>
     <AuthenticatedLayout>
         <Head title="Gestion des commandes" />
     
-        <!-- Bouton ajouter commande -->
-        <div class="flex justify-between items-center mb-4">
-            <h1 class="text-2xl font-bold">Gestion des commandes</h1>
-            <button @click="showModal = true" class="px-4 py-2 bg-indigo-600 text-white rounded">
-                + Ajouter une commande
+        <!-- HEADER -->
+        <div class="flex justify-between items-center mb-6 bg-white p-5 rounded-xl shadow">
+            <div>
+                <h1 class="text-2xl font-bold text-gray-800">Gestion des commandes</h1>
+                <p class="text-sm text-gray-500">Suivi et gestion des commandes clients</p>
+            </div>
+    
+            <button
+                @click="showModal = true"
+                class="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition"
+            >
+                ＋ Ajouter une commande
             </button>
         </div>
     
         <!-- MODAL -->
         <div v-if="showModal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
             <div class="bg-white rounded-xl w-full max-w-3xl p-6">
-                <h2 class="text-xl font-bold mb-4">Ajouter une commande</h2>
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-xl font-bold">Nouvelle commande</h2>
+                    <button @click="showModal = false" class="text-gray-400 hover:text-gray-600">✕</button>
+                </div>
+    
+                <hr class="mb-4">
     
                 <!-- Client -->
                 <div class="mb-4">
@@ -91,21 +121,30 @@
     
                         <input type="number" min="1" v-model="ligne.quantite" class="w-24 border rounded px-2" />
     
-                        <button v-if="form.produits.length > 1" @click="removeLine(index)" class="text-red-600">✕</button>
+                        <button
+                            v-if="form.produits.length > 1"
+                            @click="removeLine(index)"
+                            class="text-red-600"
+                        >✕</button>
                     </div>
                 </div>
     
-                <button @click="addLine" class="mt-3 text-indigo-600 text-sm">+ Ajouter un produit</button>
+                <button @click="addLine" class="mt-3 text-indigo-600 text-sm">
+                    + Ajouter un produit
+                </button>
     
-                <!-- Actions -->
                 <div class="flex justify-end gap-3 mt-6">
-                    <button @click="showModal = false" class="px-4 py-2 border rounded">Annuler</button>
-                    <button @click="submit" class="px-4 py-2 bg-indigo-600 text-white rounded">Enregistrer</button>
+                    <button @click="showModal = false" class="px-4 py-2 border rounded">
+                        Annuler
+                    </button>
+                    <button @click="submit" class="px-4 py-2 bg-indigo-600 text-white rounded">
+                        Enregistrer
+                    </button>
                 </div>
             </div>
         </div>
     
-        <!-- Table des commandes -->
+        <!-- TABLE -->
         <div class="overflow-x-auto bg-white rounded-xl shadow">
             <table class="w-full text-sm">
                 <thead class="bg-gray-100">
@@ -113,36 +152,59 @@
                         <th class="p-3 text-left">#</th>
                         <th class="p-3 text-left">Client</th>
                         <th class="p-3 text-left">Produits</th>
-                        <th class="p-3 text-left">Total TTC</th>
+                        <th class="p-3 text-left">Total</th>
                         <th class="p-3 text-left">Statut</th>
                         <th class="p-3 text-left">Date</th>
                     </tr>
                 </thead>
     
                 <tbody>
-                    <tr v-for="commande in commandes" :key="commande.id" class="border-t align-top">
+                    <tr
+                        v-for="commande in commandes"
+                        :key="commande.id"
+                        class="border-t hover:bg-gray-50 transition align-top"
+                    >
                         <td class="p-3 font-semibold">{{ commande.id }}</td>
+    
                         <td class="p-3">{{ commande.client?.name ?? '—' }}</td>
+    
                         <td class="p-3">
                             <ul class="space-y-1">
-                                <li v-for="ligne in commande.lignes" :key="ligne.id" class="text-sm">
-                                    <span class="font-medium">{{ ligne.product?.name }}</span>
-                                    <span class="text-gray-500">— Qté {{ ligne.quantite }}</span>
-                                    <span class="text-gray-500">({{ formatPrice(ligne.prix_unitaire) }} Ar)</span>
+                                <li v-for="ligne in commande.lignes" :key="ligne.id">
+                                    {{ ligne.product?.name }} — Qté {{ ligne.quantite ?? ligne.quantity }}
                                 </li>
                             </ul>
                         </td>
-                        <td class="p-3 font-bold">{{ formatPrice(commande.montant_ttc) }} Ar</td>
-                        <td class="p-3">
-                            <select class="border rounded px-2 py-1" :value="commande.status"
-                                @change="updateStatus(commande.id, $event.target.value)">
-                                <option value="en_attente">En attente</option>
-                                <option value="en_cours">En cours</option>
-                                <option value="livree">Livrée</option>
-                                <option value="annulee">Annulée</option>
-                            </select>
+    
+                        <td class="p-3 font-bold text-indigo-700">
+                            {{ formatPrice(commande.montant_ttc ?? commande.total) }} Ar
                         </td>
-                        <td class="p-3 text-gray-500">{{ formatDate(commande.created_at) }}</td>
+    
+                        <td class="p-3">
+                            <div class="flex items-center gap-2">
+                                <span
+                                    class="px-3 py-1 text-xs font-semibold rounded-full border"
+                                    :class="statusClass(commande.status)"
+                                >
+                                    {{ statusLabel(commande.status) }}
+                                </span>
+    
+                                <select
+                                    class="text-xs border rounded px-2 py-1"
+                                    :value="commande.status"
+                                    @change="updateStatus(commande.id, $event.target.value)"
+                                >
+                                    <option value="en_attente">En attente</option>
+                                    <option value="en_cours">En cours</option>
+                                    <option value="livree">Livrée</option>
+                                    <option value="annulee">Annulée</option>
+                                </select>
+                            </div>
+                        </td>
+    
+                        <td class="p-3 text-gray-500">
+                            {{ formatDate(commande.created_at) }}
+                        </td>
                     </tr>
                 </tbody>
             </table>

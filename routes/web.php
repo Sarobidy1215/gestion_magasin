@@ -7,7 +7,9 @@ use App\Http\Controllers\CommandeController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\OrderController;
+use App\Http\Controllers\StockController;
 use Inertia\Inertia;
+
 
 /*
 |--------------------------------------------------------------------------
@@ -84,6 +86,16 @@ Route::middleware(['auth', 'role:magasinier'])->group(function () {
     Route::post('/orders/manual', [OrderController::class, 'storeManual'])
         ->name('orders.manual.store');
 });
+Route::patch('/orders/{commande}/status', [CommandeController::class, 'update'])
+    ->name('orders.update');
+
+   
+
+Route::middleware(['auth'])->group(function () {
+    Route::get('/stocks', [StockController::class, 'index'])->name('stocks.index');
+    Route::post('/stocks/update', [StockController::class, 'update'])->name('stock.update');
+});
+
 
 
 

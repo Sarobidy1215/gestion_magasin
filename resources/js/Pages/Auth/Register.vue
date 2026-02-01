@@ -1,147 +1,170 @@
 <script setup>
-import GuestLayout from '@/Layouts/GuestLayout.vue';
-import InputError from '@/Components/InputError.vue';
-import InputLabel from '@/Components/InputLabel.vue';
-import PrimaryButton from '@/Components/PrimaryButton.vue';
-import TextInput from '@/Components/TextInput.vue';
-import { Head, Link, useForm } from '@inertiajs/vue3';
-
-// Définition des nouveaux champs dans l'objet form
-const form = useForm({
-    name: '',
-    first_name: '', // <-- NOUVEAU
-    address: '',     // <-- NOUVEAU
-    phone_number: '',// <-- NOUVEAU
-    email: '',
-    password: '',
-    password_confirmation: '',
-});
-
-const submit = () => {
-    form.post(route('register'), {
-        onFinish: () => form.reset('password', 'password_confirmation'),
+    import InputError from '@/Components/InputError.vue';
+    import InputLabel from '@/Components/InputLabel.vue';
+    import PrimaryButton from '@/Components/PrimaryButton.vue';
+    import TextInput from '@/Components/TextInput.vue';
+    import { Head, Link, useForm } from '@inertiajs/vue3';
+    
+    const form = useForm({
+        name: '',
+        first_name: '',
+        address: '',
+        phone_number: '',
+        email: '',
+        password: '',
+        password_confirmation: '',
     });
-};
-</script>
-
-<template>
-    <GuestLayout>
-        <Head title="Inscription" />
-
-        <form @submit.prevent="submit">
-            
-            <!-- 1. Nom (Nom de famille) -->
+    
+    const submit = () => {
+        form.post(route('register'), {
+            onFinish: () => form.reset('password', 'password_confirmation'),
+        });
+    };
+    </script>
+    
+    <template>
+      <Head title="Inscription" />
+    
+      <!-- Flèche retour flottante -->
+      <div class="fixed top-6 left-6 z-50">
+        <Link 
+          href="/" 
+          class="flex items-center justify-center w-16 h-16 bg-black bg-opacity-80 border-2 border-yellow-400 rounded-full shadow-2xl hover:bg-opacity-100 hover:scale-110 transition transform"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-yellow-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M15 19l-7-7 7-7" />
+          </svg>
+        </Link>
+      </div>
+    
+      <!-- Fond -->
+      <div class="relative min-h-screen flex items-center justify-center px-4">
+        <div 
+          class="absolute inset-0"
+          :style="{
+            backgroundImage: 'url(/storage/Image/fond.jpg)',
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+            backgroundRepeat: 'no-repeat'
+          }"
+        ></div>
+        <div class="absolute inset-0 bg-black bg-opacity-10"></div>
+    
+        <!-- Formulaire -->
+        <div class="relative w-full max-w-md bg-white bg-opacity-90 rounded-2xl shadow-2xl p-10 space-y-6 backdrop-blur-sm">
+          <h2 class="text-3xl font-bold text-center text-gray-900">Créer un compte</h2>
+    
+          <form @submit.prevent="submit" class="space-y-5">
+    
+            <!-- Nom -->
             <div>
-                <InputLabel for="name" value="Nom (de Famille)" />
-                <TextInput
-                    id="name"
-                    type="text"
-                    class="mt-1 block w-full"
-                    v-model="form.name"
-                    required
-                    autofocus
-                    autocomplete="name"
-                />
-                <InputError class="mt-2" :message="form.errors.name" />
+              <InputLabel for="name" value="Nom (de Famille)" />
+              <TextInput
+                id="name"
+                type="text"
+                class="mt-1 block w-full border-gray-300 rounded-lg shadow-sm focus:ring-yellow-400 focus:border-yellow-400"
+                v-model="form.name"
+                required
+              />
+              <InputError class="mt-2" :message="form.errors.name" />
             </div>
-
-            <!-- 2. Prénom -->
-            <div class="mt-4">
-                <InputLabel for="first_name" value="Prénom" />
-                <TextInput
-                    id="first_name"
-                    type="text"
-                    class="mt-1 block w-full"
-                    v-model="form.first_name"
-                    required
-                    autocomplete="given-name"
-                />
-                <InputError class="mt-2" :message="form.errors.first_name" />
+    
+            <!-- Prénom -->
+            <div>
+              <InputLabel for="first_name" value="Prénom" />
+              <TextInput
+                id="first_name"
+                type="text"
+                class="mt-1 block w-full border-gray-300 rounded-lg shadow-sm focus:ring-yellow-400 focus:border-yellow-400"
+                v-model="form.first_name"
+                required
+              />
+              <InputError class="mt-2" :message="form.errors.first_name" />
             </div>
-
-            <!-- 3. Adresse -->
-            <div class="mt-4">
-                <InputLabel for="address" value="Adresse" />
-                <TextInput
-                    id="address"
-                    type="text"
-                    class="mt-1 block w-full"
-                    v-model="form.address"
-                    required
-                    autocomplete="street-address"
-                />
-                <InputError class="mt-2" :message="form.errors.address" />
+    
+            <!-- Adresse -->
+            <div>
+              <InputLabel for="address" value="Adresse" />
+              <TextInput
+                id="address"
+                type="text"
+                class="mt-1 block w-full border-gray-300 rounded-lg shadow-sm focus:ring-yellow-400 focus:border-yellow-400"
+                v-model="form.address"
+                required
+              />
+              <InputError class="mt-2" :message="form.errors.address" />
             </div>
-
-            <!-- 4. Numéro de Téléphone -->
-            <div class="mt-4">
-                <InputLabel for="phone_number" value="N° Téléphone" />
-                <TextInput
-                    id="phone_number"
-                    type="text"
-                    class="mt-1 block w-full"
-                    v-model="form.phone_number"
-                    required
-                    autocomplete="tel"
-                />
-                <InputError class="mt-2" :message="form.errors.phone_number" />
+    
+            <!-- Téléphone -->
+            <div>
+              <InputLabel for="phone_number" value="N° Téléphone" />
+              <TextInput
+                id="phone_number"
+                type="text"
+                class="mt-1 block w-full border-gray-300 rounded-lg shadow-sm focus:ring-yellow-400 focus:border-yellow-400"
+                v-model="form.phone_number"
+                required
+              />
+              <InputError class="mt-2" :message="form.errors.phone_number" />
             </div>
-
-            <!-- 5. Adresse E-Mail -->
-            <div class="mt-4">
-                <InputLabel for="email" value="Adresse E-Mail" />
-                <TextInput
-                    id="email"
-                    type="email"
-                    class="mt-1 block w-full"
-                    v-model="form.email"
-                    required
-                    autocomplete="username"
-                />
-                <InputError class="mt-2" :message="form.errors.email" />
+    
+            <!-- Email -->
+            <div>
+              <InputLabel for="email" value="Adresse E-Mail" />
+              <TextInput
+                id="email"
+                type="email"
+                class="mt-1 block w-full border-gray-300 rounded-lg shadow-sm focus:ring-yellow-400 focus:border-yellow-400"
+                v-model="form.email"
+                required
+              />
+              <InputError class="mt-2" :message="form.errors.email" />
             </div>
-
-            <!-- 6. Mot de passe -->
-            <div class="mt-4">
-                <InputLabel for="password" value="Mot de passe" />
-                <TextInput
-                    id="password"
-                    type="password"
-                    class="mt-1 block w-full"
-                    v-model="form.password"
-                    required
-                    autocomplete="new-password"
-                />
-                <InputError class="mt-2" :message="form.errors.password" />
+    
+            <!-- Mot de passe -->
+            <div>
+              <InputLabel for="password" value="Mot de passe" />
+              <TextInput
+                id="password"
+                type="password"
+                class="mt-1 block w-full border-gray-300 rounded-lg shadow-sm focus:ring-yellow-400 focus:border-yellow-400"
+                v-model="form.password"
+                required
+              />
+              <InputError class="mt-2" :message="form.errors.password" />
             </div>
-
-            <!-- 7. Confirmer le mot de passe -->
-            <div class="mt-4">
-                <InputLabel for="password_confirmation" value="Confirmer le mot de passe" />
-                <TextInput
-                    id="password_confirmation"
-                    type="password"
-                    class="mt-1 block w-full"
-                    v-model="form.password_confirmation"
-                    required
-                    autocomplete="new-password"
-                />
-                <InputError class="mt-2" :message="form.errors.password_confirmation" />
+    
+            <!-- Confirmer mot de passe -->
+            <div>
+              <InputLabel for="password_confirmation" value="Confirmer le mot de passe" />
+              <TextInput
+                id="password_confirmation"
+                type="password"
+                class="mt-1 block w-full border-gray-300 rounded-lg shadow-sm focus:ring-yellow-400 focus:border-yellow-400"
+                v-model="form.password_confirmation"
+                required
+              />
+              <InputError class="mt-2" :message="form.errors.password_confirmation" />
             </div>
-
-            <!-- Liens et Bouton de Soumission -->
-            <div class="flex items-center justify-end mt-4">
-                <Link
-                    :href="route('login')"
-                    class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                >
-                    Déjà enregistré ?
-                </Link>
-
-                <PrimaryButton class="ms-4" :class="{ 'opacity-25': form.processing }" :disabled="form.processing">
-                    S'inscrire
-                </PrimaryButton>
-            </div>
-        </form>
-    </GuestLayout>
-</template>
+    
+            <!-- Bouton S'inscrire -->
+            <PrimaryButton
+              type="submit"
+              class="w-full py-3 text-white bg-yellow-500 hover:bg-yellow-600 rounded-lg font-semibold text-lg"
+              :class="{ 'opacity-25': form.processing }"
+              :disabled="form.processing"
+            >
+              S'inscrire
+            </PrimaryButton>
+          </form>
+    
+          <p class="text-center text-sm text-gray-700">
+            Déjà un compte ? 
+            <Link :href="route('login')" class="text-yellow-500 hover:text-yellow-600 underline">
+              Se connecter
+            </Link>
+          </p>
+        </div>
+      </div>
+    </template>
+    

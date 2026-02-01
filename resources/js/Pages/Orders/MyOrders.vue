@@ -51,45 +51,44 @@
                     </div>
 
                     <!-- Lignes -->
-                    <div class="space-y-2">
-                        <div
-                            v-for="ligne in commande.lignes"
-                            :key="ligne.id"
-                            class="flex items-center justify-between p-2 border-b last:border-b-0"
-                        >
-                            <div class="flex items-center gap-3">
-                                <img
-                                    :src="getImageUrl(ligne.product)"
-                                    class="w-16 h-16 object-cover rounded-lg border"
-                                    @error="handleImageError"
-                                />
-                                <div>
-                                    <p class="font-medium">
-                                        {{ ligne.product?.name }}
-                                    </p>
-                                    <p class="text-sm text-slate-500">
-                                        Quantité : {{ ligne.quantite }}
-                                    </p>
-                                </div>
-                            </div>
+                <div
+                    v-for="ligne in commande.lignes"
+                    :key="ligne.id"
+                    class="flex items-center justify-between p-2 border-b last:border-b-0"
+                >
+                    <!-- Image + infos -->
+                    <div class="flex items-center gap-4">
+                        <img
+                            :src="getImageUrl(ligne.product)"
+                            class="w-16 h-16 object-cover rounded-lg border"
+                            @error="handleImageError"
+                        />
 
-                            <div class="text-right">
-                                <p class="font-semibold">
-                                    {{ formatPrice(ligne.prix_unitaire) }} Ar
-                                </p>
-                                <p class="text-sm text-slate-500">
-                                    Total : {{ formatPrice(ligne.prix_total) }} Ar
-                                </p>
-                            </div>
+                        <div>
+                            <p class="font-medium">
+                                {{ ligne.product?.name }}
+                            </p>
+                            <p class="text-sm text-gray-500">
+                                Quantité : {{ ligne.quantity }}
+                            </p>
                         </div>
                     </div>
 
-                    <!-- Totaux -->
-                    <div class="mt-4 flex justify-end gap-6 font-bold text-lg">
-                        <p>HT : {{ formatPrice(commande.montant_ht) }} Ar</p>
-                        <p>TVA : {{ formatPrice(commande.tva) }} Ar</p>
-                        <p>TTC : {{ formatPrice(commande.montant_ttc) }} Ar</p>
+                    <!-- Prix -->
+                    <div class="text-right">
+                        <p>PU : {{ formatPrice(ligne.unit_price) }} Ar</p>
+                        <p class="font-semibold">
+                            Total : {{ formatPrice(ligne.quantity * ligne.unit_price) }} Ar
+                        </p>
                     </div>
+                </div>
+
+
+                    <!-- Totaux -->
+                    <div class="text-right mt-4 font-bold text-lg">
+                        Total commande : {{ formatPrice(commande.total) }} Ar
+                    </div>
+
                 </div>
             </div>
         </div>
@@ -99,6 +98,12 @@
 <script setup>
 import GuestLayout from '@/Layouts/GuestLayout.vue'
 import { Head, router, usePage } from '@inertiajs/vue3'
+
+
+setInterval(() => {
+    router.reload({ only: ['commandes'] })
+}, 5000) // toutes les 5 secondes
+
 
 const { props } = usePage()
 const commandes = props.commandes || []

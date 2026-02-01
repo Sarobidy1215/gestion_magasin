@@ -13,26 +13,50 @@
         };
         return routes[name] || '#';
     };
+    import { router } from '@inertiajs/vue3'
+
+const scrollToSection = (id) => {
+    const el = document.getElementById(id)
+
+    if (el) {
+        el.scrollIntoView({ behavior: 'smooth' })
+    } else {
+        // si on n'est pas sur la page d'accueil
+        router.visit('/', {
+            onFinish: () => {
+                setTimeout(() => {
+                    const target = document.getElementById(id)
+                    if (target) target.scrollIntoView({ behavior: 'smooth' })
+                }, 300)
+            }
+        })
+    }
+}
+
     </script>
     
     <template>
         <div class="min-h-screen bg-white text-black">
-            
+            <!-- FOND GLOBAL -->
+        <div
+            class="fixed inset-0 -z-10"
+            style="
+                background-image: url('/storage/Image/fond1.jpg');
+                background-size: cover;
+                background-position: center;
+            "
+        ></div>
+
+        <!-- OVERLAY POUR LISIBILITÉ -->
+        <div class="fixed inset-0 bg-white/70 -z-10"></div>
+
             <!-- Barre supérieure -->
             <div class="bg-white text-black text-xs py-2 px-4 sm:px-10 flex justify-between items-center border-b border-gray-100">
-                <div class="flex space-x-6 font-medium">
-                    <Link href="#" class="hover:text-gray-500 transition-colors">Nos produits</Link>
-                    <Link href="#" class="hover:text-orange-600 text-orange-500 font-bold transition-colors">Promos</Link>
-                    <Link href="#" class="hover:text-gray-500 transition-colors">Nos magasins</Link>
-                </div>
-                <div class="flex items-center space-x-4">
-                    <span class="hover:text-blue-600 cursor-pointer text-sm font-bold transition-colors">FB</span>
-                    <span class="hover:text-red-500 cursor-pointer text-sm font-bold transition-colors">MS</span>
-                </div>
+                
             </div>
     
             <!-- En-tête -->
-            <header class="bg-[#1e3a5a] px-4 sm:px-10">
+            <header class="bg-[#1e3a5a]/95 backdrop-blur-md px-4 sm:px-10 sticky top-0 z-50 shadow-lg">
                 <div class="max-w-8xl mx-auto flex items-center justify-between gap-10">
                     <!-- Section Logo -->
                     <div class="shrink-0">
@@ -96,15 +120,27 @@
                     
                     <!-- Liens de navigation à GAUCHE -->
                     <div class="flex">
-                        <Link :href="route('home')" class="py-5 px-8 hover:bg-gray-50 hover:text-blue-600 transition-all border-b-2 border-transparent hover:border-blue-600">
+                        <button
+                            @click="scrollToSection('accueil')"
+                            class="py-5 px-8 hover:bg-gray-50 hover:text-blue-600 transition-all border-b-2 border-transparent hover:border-blue-600"
+                        >
                             Accueil
-                        </Link>
-                        <Link href="#" class="py-5 px-8 hover:bg-gray-50 hover:text-blue-600 transition-all border-b-2 border-transparent hover:border-blue-600">
+                        </button>
+
+                        <button
+                            @click="scrollToSection('magasins')"
+                            class="py-5 px-8 hover:bg-gray-50 hover:text-blue-600 transition-all border-b-2 border-transparent hover:border-blue-600"
+                        >
                             Nos Magasins
-                        </Link>
-                        <Link href="#" class="py-5 px-8 hover:bg-gray-50 hover:text-orange-600 transition-all border-b-2 border-transparent hover:border-orange-600">
-                            Promos
-                        </Link>
+                        </button>
+
+                        <button
+                            @click="scrollToSection('articles')"
+                            class="py-5 px-8 hover:bg-gray-50 hover:text-orange-600 transition-all border-b-2 border-transparent hover:border-orange-600"
+                        >
+                            Nos Articles
+                        </button>
+
                     </div>
     
                     <!-- Bouton Catégories à DROITE -->
