@@ -11,6 +11,7 @@ class ProductController extends Controller
 {
     /**
      * Affiche la liste des produits pour le Magasinier (Gestion).
+     * NE PAS TOUCHER : Lié à ton design d'administration.
      */
     public function index()
     {
@@ -20,12 +21,27 @@ class ProductController extends Controller
     }
 
     /**
-     * Affiche la vitrine publique pour les clients.
+     * Affiche la vitrine publique pour les clients (Web) ET l'API (Mobile).
      */
-    public function publicIndex()
+    public function publicIndex(Request $request)
     {
+        $products = Product::all()->map(function ($product) {
+            // On prépare l'URL de l'image pour qu'elle soit visible sur le téléphone
+            $product->image_url = $product->image 
+                ? asset('storage/' . $product->image) 
+                : 'https://placehold.co/400';
+            return $product;
+        });
+
+        // DETECTION : Si c'est l'application mobile qui demande (via /api/...)
+        if ($request->is('api/*') || $request->wantsJson()) {
+            return response()->json(['products' => $products]);
+        }
+
+        // SINON : C'est ton site Web classique.
+        // CORRECTION : On pointe vers 'Welcome' car ton fichier est Pages/Welcome.vue
         return Inertia::render('Welcome', [
-            'products' => Product::all(),
+            'products' => $products
         ]);
     }
 
@@ -44,12 +60,11 @@ class ProductController extends Controller
             'description' => 'nullable|string',
             'price' => 'required|numeric|min:0',
             'quantity' => 'required|integer|min:0',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048', // Validation image
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
         ]);
 
         $imagePath = null;
         if ($request->hasFile('image')) {
-            // Stockage dans storage/app/public/products
             $imagePath = $request->file('image')->store('products', 'public');
         }
 
@@ -58,7 +73,7 @@ class ProductController extends Controller
             'description' => $validated['description'] ?? null,
             'price' => $validated['price'],
             'quantity' => $validated['quantity'],
-            'image' => $imagePath, // On enregistre le chemin
+            'image' => $imagePath,
             'user_id' => auth()->id(),
         ]);
 
@@ -66,7 +81,7 @@ class ProductController extends Controller
     }
 
     /**
-     * Met à jour un produit (Gestion du remplacement d'image).
+     * Met à jour un produit.
      */
     public function update(Request $request, Product $product)
     {
@@ -79,11 +94,9 @@ class ProductController extends Controller
         ]);
 
         if ($request->hasFile('image')) {
-            // Supprimer l'ancienne image si elle existe
             if ($product->image) {
                 Storage::disk('public')->delete($product->image);
             }
-            // Stocker la nouvelle
             $validated['image'] = $request->file('image')->store('products', 'public');
         }
 
@@ -93,7 +106,7 @@ class ProductController extends Controller
     }
 
     /**
-     * Supprime un produit et son image associée.
+     * Supprime un produit et son image.
      */
     public function destroy(Product $product)
     {
